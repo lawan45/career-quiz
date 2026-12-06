@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which digital skill fits you?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F3FF;--ink:#1E1B3A;--mute:#5E5A7A;--card:#fff;--line:#D9D4F3;--accent:#5B3FF0;--on:#fff;
+--build:#3B7BF5;--analyse:#12A594;--create:#E04F96;--protect:#7A4DF0;--connect:#D98A0F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14122B;--ink:#EEEBFF;--mute:#A9A4C9;--card:#1F1C3D;--line:#34305E;--accent:#9C86FF;--on:#14122B}}
+:root[data-theme="dark"]{--bg:#14122B;--ink:#EEEBFF;--mute:#A9A4C9;--card:#1F1C3D;--line:#34305E;--accent:#9C86FF;--on:#14122B}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.05;font-weight:800;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,5.5vw,2rem);line-height:1.15;font-weight:800;margin:18px 0 22px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:26px 0 8px}
+p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px 26px;background:var(--accent);color:var(--on);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bar{display:flex;gap:4px;margin-bottom:6px}
+.bar span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.bar span.done{background:var(--accent)}
+.count{font-size:.9rem;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.count button{font:inherit;background:none;border:0;color:var(--mute);cursor:pointer;text-decoration:underline;padding:6px 0}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--accent)}
+.opt:active{transform:scale(.99)}
+.top{border-left:8px solid var(--c);padding:6px 0 6px 16px;margin:0 0 18px}
+.top b{display:block;font-size:1.9rem;line-height:1.1;font-weight:800;color:var(--c)}
+.top small{color:var(--mute);font-size:.95rem}
+.row{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:10px;margin:8px 0;font-size:.95rem}
+.track{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:6px;background:var(--c);width:0;transition:width .7s ease-out}
+.row i{font-style:normal;text-align:right;color:var(--mute)}
+ul{margin:0 0 12px;padding-left:20px;color:var(--mute)}
+li{margin:3px 0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.card p{margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+label.field{display:grid;gap:6px;margin-bottom:14px;font-weight:600}
+label.field input[type=text],label.field input[type=email]{font:inherit;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.consent{display:flex;gap:10px;align-items:flex-start;color:var(--mute);margin:6px 0 18px}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.err{color:#C23B3B;min-height:1.4em;margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){.fill,.opt{transition:none}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+var CATS={
+build:{n:"Build",c:"var(--build)",s:"You like making things work and seeing a result you built yourself.",jobs:["Web developer","Software or app developer","No-code and automation builder"],step:"Build a one-page website about something you care about, using a free beginner course."},
+analyse:{n:"Analyse",c:"var(--analyse)",s:"You look for patterns, check the facts and enjoy explaining what the numbers mean.",jobs:["Data analyst","Research analyst","AI response evaluator"],step:"Take a free spreadsheet course, then answer one real question with a small dataset."},
+create:{n:"Create",c:"var(--create)",s:"You notice how things look and feel, and you like turning ideas into visuals.",jobs:["UI/UX designer","Graphic designer","Video editor"],step:"Redesign one app screen you use every day and write down why each change helps."},
+protect:{n:"Protect",c:"var(--protect)",s:"You care about keeping people and information safe, and you spot what looks wrong.",jobs:["Cybersecurity analyst","Governance, risk and compliance (GRC)","Fraud prevention and digital safety"],step:"Learn how phishing works, then teach one friend or relative to spot a fake message."},
+connect:{n:"Connect",c:"var(--connect)",s:"You are at your best with people: explaining, persuading, organising and supporting.",jobs:["Digital marketer","Community manager","Customer success or virtual assistant"],step:"Run a small online page or group for a month and track what people respond to."}
+};
+var COMBO={
+"build+analyse":"Data engineering, automation and AI tools are worth a look.",
+"build+create":"Front-end development sits exactly between code and design.",
+"build+protect":"Secure software development and technical cybersecurity roles suit you.",
+"build+connect":"Product support, developer relations and no-code consulting fit well.",
+"analyse+create":"Data storytelling and research design bring numbers and visuals together.",
+"analyse+protect":"Threat, fraud and risk analysis put your pattern-spotting to work.",
+"analyse+connect":"Marketing analytics and user research turn data into decisions for people.",
+"create+protect":"Designing safe, clear products and security awareness campaigns suit you.",
+"create+connect":"Content creation, social media and brand storytelling are strong matches.",
+"protect+connect":"Security awareness training and digital safety education combine both strengths."
+};
+var Q=[
+["On a free Saturday, what would you most enjoy?",["Building or fixing something","Solving a puzzle or studying numbers","Making something that looks good","Reading how people get scammed and how to stay safe","Hosting or planning something with people"]],
+["When you try a new app, what do you notice first?",["How it works","What data it uses and how it recommends things","How it looks","Whether it is safe and private","How people use it together"]],
+["Which task would you enjoy most at work?",["Getting a tool to work","Finding patterns in a spreadsheet","Designing a poster or video","Spotting a fake message","Helping or persuading a customer"]],
+["A friend needs help with her small business. What do you offer?",["Build her a simple website","Work out why her sales dropped","Design her logo","Check that her accounts are secure","Find her customers and promote her"]],
+["What feels most satisfying?",["“It works.”","“The numbers prove it.”","“It looks beautiful.”","“Nothing went wrong.”","“People loved it.”"]],
+["How do you learn best?",["Building projects","Logic puzzles and problems","Experimenting with visuals","Real case studies","Talking with and teaching others"]],
+["Under pressure, you…",["Fix it step by step","Check the facts and data","Look for a fresh idea","Follow a careful checklist","Talk it through with others"]],
+["Which headline would you click?",["New app launched in a week","How AI predicts customer behaviour","Brand redesign wins awards","Online scam ring exposed","Campaign goes viral"]],
+["What is your ideal work setting?",["Quiet, deep focus","Quiet, with plenty of data","A creative studio","A structured team with clear rules","Busy and full of conversation"]],
+["In three years, what do you want to be known for?",["Building things","Explaining data","Making things beautiful","Keeping people safe","Bringing people together"]],
+["In a group project, which role do you take?",["The one who makes it work","The one who checks the facts","The one who designs it","The one who spots the risks","The one who keeps everyone together"]],
+["Which video would you watch to the end?",["Building an app from scratch","How data revealed a surprising trend","A brand makeover","How a scam works, and how to stop it","How a small page grew an audience"]],
+["What annoys you most online?",["Buttons and pages that don’t work","Misleading numbers and claims","Ugly, cluttered design","Scams and fake accounts","Rude or silent communities"]],
+["Which tool would you try today?",["A code editor","A spreadsheet","A design app","A password manager","A social media scheduler"]],
+["Which compliment would mean the most?",["“You make things work.”","“You see what others miss.”","“You have great taste.”","“I feel safe with you.”","“You make everyone feel included.”"]]
+];
+var KEYS=["build","analyse","create","protect","connect"];
+var app=document.getElementById("app"),i=0,ans=[];
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d}
+function start(){i=0;ans=[];app.innerHTML="";app.appendChild(el('<h1>Which digital skill fits you?</h1><p>Answer 15 quick questions and see which areas of the digital world match your interests. There are no right answers, so pick the first one that feels true.</p><button class="btn" id="go">Start the quiz</button>'));document.getElementById("go").onclick=show;window.scrollTo(0,0)}
+function show(){
+ var bar="";for(var k=0;k<Q.length;k++)bar+='<span class="'+(k<i?"done":"")+'"></span>';
+ app.innerHTML='<div class="bar" aria-hidden="true">'+bar+'</div><div class="count"><span>Question '+(i+1)+' of '+Q.length+'</span>'+(i>0?'<button id="back">Back</button>':'<span></span>')+'</div><h2 id="q"></h2><div class="opts" id="opts"></div>';
+ document.getElementById("q").textContent=Q[i][0];
+ var o=document.getElementById("opts");
+ shuffle(Q[i][1].map(function(t,k){return{t:t,k:k}})).forEach(function(x){
+  var b=document.createElement("button");b.className="opt";b.type="button";b.textContent=x.t;
+  b.onclick=function(){ans[i]=x.k;i++;i<Q.length?show():ask()};o.appendChild(b)});
+ var bk=document.getElementById("back");if(bk)bk.onclick=function(){i--;show()};
+ window.scrollTo(0,0)}
+function ask(){
+ app.innerHTML='<h2>Where should we send your result?</h2><p>Your top two skill areas, with careers to explore and a first step, will be emailed to you.</p><label class="field">Your name<input type="text" id="nm" autocomplete="name" maxlength="80"></label><label class="field">Email address<input type="email" id="em" autocomplete="email"></label><div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1" autocomplete="off"></div><label class="consent"><input type="checkbox" id="ok"><span>I agree to receive my quiz result by email.</span></label><p class="err" id="err" role="alert"></p><div class="actions" style="margin-top:0"><button class="btn" id="send">Email my result</button><button class="btn ghost" id="bk">Back</button></div>';
+ document.getElementById("bk").onclick=function(){i=Q.length-1;show()};
+ document.getElementById("send").onclick=function(){
+  var b=this,er=document.getElementById("err");er.textContent="";
+  var body={name:document.getElementById("nm").value,email:document.getElementById("em").value,consent:document.getElementById("ok").checked,website:document.getElementById("hp").value,answers:ans};
+  b.disabled=true;b.textContent="Sending…";
+  fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+   .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+   .then(function(x){if(!x.ok||!x.j.scores){throw new Error(x.j.error||"Something went wrong.")}result(x.j.scores,x.j.order,body.email.trim())})
+   .catch(function(e){er.textContent=e.message||"We couldn’t reach the server. Please try again.";b.disabled=false;b.textContent="Email my result"})};
+ window.scrollTo(0,0)}
+function result(sc,order,email){
+ var a=CATS[KEYS[order[0]]],b=CATS[KEYS[order[1]]];
+ var pair=[KEYS[order[0]],KEYS[order[1]]].sort(function(x,y){return KEYS.indexOf(x)-KEYS.indexOf(y)}).join("+");
+ var rows=order.map(function(k){var c=CATS[KEYS[k]],p=Math.round(sc[k]/Q.length*100);return '<div class="row" style="--c:'+c.c+'"><span>'+c.n+'</span><div class="track"><div class="fill" data-w="'+p+'"></div></div><i>'+p+'%</i></div>'}).join("");
+ var close=sc[order[0]]-sc[order[1]]<=1?'<p>Your top two are very close, so explore both before you choose.</p>':'';
+ app.innerHTML='<h1>Your interest map</h1><p id="sent"></p><div class="top" style="--c:'+a.c+'"><b>'+a.n+'</b><small>Strongest match</small></div><p>'+a.s+'</p><div class="top" style="--c:'+b.c+'"><b>'+b.n+'</b><small>Second match</small></div><p>'+b.s+'</p>'+close+'<h3>All five areas</h3>'+rows+
+ '<div class="card"><p><strong>Together:</strong> '+COMBO[pair]+'</p></div><h3>Careers to explore</h3><ul>'+a.jobs.concat(b.jobs.slice(0,2)).map(function(j){return"<li>"+j+"</li>"}).join("")+'</ul><h3>Try this week</h3><div class="card"><p>'+a.step+'</p></div><div class="actions"><button class="btn" id="again">Retake the quiz</button></div>';
+ document.getElementById("sent").textContent="We have emailed your result to "+email+".";
+ document.getElementById("again").onclick=start;
+ requestAnimationFrame(function(){document.querySelectorAll(".fill").forEach(function(f){f.style.width=f.getAttribute("data-w")+"%"})});
+ window.scrollTo(0,0)}
+start();
+</script>
+</body>
+</html>
