@@ -1,0 +1,8 @@
+{
+  "name": "career-quiz-netlify",
+  "version": "1.0.0",
+  "description": "Digital skills quiz hosted on Netlify: static page plus one serverless function that scores answers and emails the result.",
+  "scripts": { "test": "node test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "nodemailer": "^6.9.14" }
+}
